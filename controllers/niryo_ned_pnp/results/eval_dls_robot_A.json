@@ -1,0 +1,101 @@
+{
+  "robot": "A",
+  "method": "dls",
+  "success": true,
+  "sim_duration_s": 93.888,
+  "overall": {
+    "count": 90,
+    "converged": 90,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.0607,
+    "pos_err_max_mm": 0.3336,
+    "pos_err_std_mm": 0.0827,
+    "rot_err_mean_deg": 0.0006,
+    "rot_err_max_deg": 0.0065,
+    "iters_mean": 3.78,
+    "iters_max": 7,
+    "solve_mean_ms": 3.105,
+    "manip_min": 0.00032,
+    "manip_mean": 0.00736,
+    "cond_mean": 56.31,
+    "cond_max": 346.23,
+    "total_dq_rad": 26.664,
+    "max_step_dq_rad": 1.9656
+  },
+  "mode_3dof_vertical": {
+    "count": 51,
+    "converged": 51,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.0726,
+    "pos_err_max_mm": 0.3336,
+    "pos_err_std_mm": 0.0775,
+    "rot_err_mean_deg": 0.0,
+    "rot_err_max_deg": 0.0,
+    "iters_mean": 4.2,
+    "iters_max": 7,
+    "solve_mean_ms": 3.498,
+    "manip_min": 0.010118,
+    "manip_mean": 0.011455,
+    "cond_mean": 2.23,
+    "cond_max": 2.51,
+    "total_dq_rad": 18.841,
+    "max_step_dq_rad": 1.9656
+  },
+  "mode_6dof_handoff": {
+    "count": 39,
+    "converged": 39,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.0451,
+    "pos_err_max_mm": 0.3191,
+    "pos_err_std_mm": 0.0865,
+    "rot_err_mean_deg": 0.0015,
+    "rot_err_max_deg": 0.0065,
+    "iters_mean": 3.23,
+    "iters_max": 4,
+    "solve_mean_ms": 2.591,
+    "manip_min": 0.00032,
+    "manip_mean": 0.002006,
+    "cond_mean": 127.02,
+    "cond_max": 346.23,
+    "total_dq_rad": 7.823,
+    "max_step_dq_rad": 0.3827
+  },
+  "physical_checks": [
+    {
+      "task": "Green Rod -> Green Area",
+      "check": "LIFT",
+      "lifted_mm": 124.0,
+      "ok": true
+    },
+    {
+      "task": "Green Rod -> Green Area",
+      "check": "HANDOFF",
+      "drop_mm": 0.0,
+      "ok": true
+    },
+    {
+      "task": "Red Rod -> Red Area",
+      "check": "LIFT",
+      "lifted_mm": 119.1,
+      "ok": true
+    },
+    {
+      "task": "Red Rod -> Red Area",
+      "check": "HANDOFF",
+      "drop_mm": 0.0,
+      "ok": true
+    },
+    {
+      "task": "Blue Rod -> Blue Area",
+      "check": "LIFT",
+      "lifted_mm": 118.9,
+      "ok": true
+    },
+    {
+      "task": "Blue Rod -> Blue Area",
+      "check": "HANDOFF",
+      "drop_mm": 0.0,
+      "ok": true
+    }
+  ]
+}

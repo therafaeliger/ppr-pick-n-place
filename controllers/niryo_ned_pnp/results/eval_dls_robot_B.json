@@ -1,0 +1,86 @@
+{
+  "robot": "B",
+  "method": "dls",
+  "success": true,
+  "sim_duration_s": 93.856,
+  "overall": {
+    "count": 87,
+    "converged": 87,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.0977,
+    "pos_err_max_mm": 0.4244,
+    "pos_err_std_mm": 0.1072,
+    "rot_err_mean_deg": 0.0065,
+    "rot_err_max_deg": 0.1558,
+    "iters_mean": 4.0,
+    "iters_max": 11,
+    "solve_mean_ms": 2.844,
+    "manip_min": 0.0,
+    "manip_mean": 0.007494,
+    "cond_mean": 415.44,
+    "cond_max": 10000.0,
+    "total_dq_rad": 27.302,
+    "max_step_dq_rad": 1.5707
+  },
+  "mode_3dof_vertical": {
+    "count": 48,
+    "converged": 48,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.0933,
+    "pos_err_max_mm": 0.4244,
+    "pos_err_std_mm": 0.1168,
+    "rot_err_mean_deg": 0.0,
+    "rot_err_max_deg": 0.0,
+    "iters_mean": 3.5,
+    "iters_max": 5,
+    "solve_mean_ms": 2.896,
+    "manip_min": 0.009445,
+    "manip_mean": 0.011867,
+    "cond_mean": 2.12,
+    "cond_max": 2.25,
+    "total_dq_rad": 12.191,
+    "max_step_dq_rad": 0.4587
+  },
+  "mode_6dof_handoff": {
+    "count": 39,
+    "converged": 39,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.1031,
+    "pos_err_max_mm": 0.3033,
+    "pos_err_std_mm": 0.0939,
+    "rot_err_mean_deg": 0.0145,
+    "rot_err_max_deg": 0.1558,
+    "iters_mean": 4.62,
+    "iters_max": 11,
+    "solve_mean_ms": 2.779,
+    "manip_min": 0.0,
+    "manip_mean": 0.002111,
+    "cond_mean": 924.15,
+    "cond_max": 10000.0,
+    "total_dq_rad": 15.11,
+    "max_step_dq_rad": 1.5707
+  },
+  "physical_checks": [
+    {
+      "task": "Green Rod -> Green Area",
+      "check": "PLACE",
+      "err_xy_mm": 3.6,
+      "tilt_deg": 2.9,
+      "ok": true
+    },
+    {
+      "task": "Red Rod -> Red Area",
+      "check": "PLACE",
+      "err_xy_mm": 2.1,
+      "tilt_deg": 1.2,
+      "ok": true
+    },
+    {
+      "task": "Blue Rod -> Blue Area",
+      "check": "PLACE",
+      "err_xy_mm": 1.0,
+      "tilt_deg": 0.4,
+      "ok": true
+    }
+  ]
+}

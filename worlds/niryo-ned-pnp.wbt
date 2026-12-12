@@ -2,119 +2,182 @@
 
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
-EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/RectangleArena.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/niryo/ned/protos/Ned.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/solids/protos/SolidBox.proto"
 
 WorldInfo {
 }
 Viewpoint {
-  orientation 0.28600111577432025 0.34112115276316174 -0.8954550356736933 1.5050151921855321
-  position -0.273871336363662 2.120760527633436 1.5351933665493362
+  orientation -0.215212 0.228651 0.949422 1.562129
+  position 0 -1.68 0.95
 }
 TexturedBackground {
 }
 TexturedBackgroundLight {
 }
-RectangleArena {
-}
-Ned {
-  hidden position_0_0 -3.4179184773654872e-09
-  hidden position_1_0 5.530430037259393e-07
-  hidden rotation_2 -2.7652159235285105e-07 -0.9999999999999234 2.7674170061540607e-07 1.5700000000000758
-  hidden position_2_0 5.043732376752708e-07
-  hidden rotation_3 0 0 1 5.040030039932671e-07
-  hidden position_3_0 7.987475069320315e-08
-  hidden rotation_4 -0.5775032594606561 -0.5775032133326963 -0.5770442131264539 2.093474953908761
-  hidden position_4_0 -2.5509801493406314e-09
-  hidden rotation_5 -0.00039799866146621117 -0.9999998415970528 0.0003979986614642566 1.5707959999989844
-  hidden position_5_0 1.459258380305812e-10
-  hidden rotation_6 1.459258857809355e-10 1 1.4604204126612843e-10 1.57
-  hidden position_7_0 5.4102178466408635e-11
-  hidden position_7_1 -4.956400394273697e-11
-  hidden translation_8 0.01455 -0.024400000000000217 0.009614000054102177
-  hidden translation_9 0.01455 -0.0244000000000002 -0.011065999950435996
-  controller "niryo_ned_pnp"
-  supervisor TRUE
-}
-DEF RED_AREA SolidBox {
-  translation -0.24 0 0.0025
-  name "red_area"
-  size 0.1 0.1 0.005
+DEF PLANE_LEVEL_1 SolidBox {
+  translation -0.3 0 -0.03
+  name "plane_level_1"
+  size 0.6 0.6 0.06
   appearance PBRAppearance {
-    baseColor 1 0 0
-    roughness 0.5
-    metalness 0
-    name "Appearance"
+    baseColor 0.74 0.77 0.8
+    roughness 0.7
+    metalness 0.05
+    name "plane_level_1_appearance"
   }
 }
+DEF PLANE_LEVEL_2 SolidBox {
+  translation 0.3 0 0.04
+  name "plane_level_2"
+  size 0.6 0.6 0.2
+  appearance PBRAppearance {
+    baseColor 0.46 0.5 0.56
+    roughness 0.7
+    metalness 0.05
+    name "plane_level_2_appearance"
+  }
+}
+DEF NED_1 Ned {
+  translation -0.3 0 0
+  name "niryo_ned_1"
+  controller "niryo_ned_pnp"
+  controllerArgs [
+    "A"
+  ]
+  supervisor TRUE
+}
+DEF NED_2 Ned {
+  translation 0.3 0 0.14
+  name "niryo_ned_2"
+  controller "niryo_ned_pnp"
+  controllerArgs [
+    "B"
+  ]
+  supervisor TRUE
+}
 DEF GREEN_AREA SolidBox {
-  translation -0.24 0.14 0.0025
+  translation 0.54 0.14 0.1425
   name "green_area"
   size 0.1 0.1 0.005
   appearance PBRAppearance {
     baseColor 0 1 0
     roughness 0.5
     metalness 0
-    name "Appearance"
+    name "green_area_appearance"
+  }
+}
+DEF RED_AREA SolidBox {
+  translation 0.54 0 0.1425
+  name "red_area"
+  size 0.1 0.1 0.005
+  appearance PBRAppearance {
+    baseColor 1 0 0
+    roughness 0.5
+    metalness 0
+    name "red_area_appearance"
   }
 }
 DEF BLUE_AREA SolidBox {
-  translation -0.24 -0.14 0.0025
+  translation 0.54 -0.14 0.1425
   name "blue_area"
   size 0.1 0.1 0.005
   appearance PBRAppearance {
     baseColor 0 0 1
     roughness 0.5
     metalness 0
-    name "Appearance"
+    name "blue_area_appearance"
   }
 }
-DEF RED_BOX SolidBox {
-  translation 0.24 -7.54305973279806e-18 0.009999607607000497
-  rotation 1.6186514875703584e-14 3.1473778924979192e-15 -1 1.0965529333380512e-16
-  name "red_box"
-  size 0.02 0.02 0.02
-  appearance PBRAppearance {
-    baseColor 1 0 0
-    roughness 0.5
-    metalness 0
-    name "Appearance"
+DEF GREEN_ROD Solid {
+  translation -0.54 0.1 0.04
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 1 0
+        roughness 0.5
+        metalness 0
+      }
+      geometry Cylinder {
+        height 0.08
+        radius 0.011
+        subdivision 24
+      }
+    }
+  ]
+  name "green_rod"
+  boundingObject Cylinder {
+    height 0.08
+    radius 0.011
+    subdivision 24
   }
   physics Physics {
     density -1
-    mass 0.001
+    mass 0.005
+    damping Damping {
+      linear 0.2
+      angular 0.5
+    }
   }
 }
-DEF GREEN_BOX SolidBox {
-  translation 0.24 0.1 0.009999607607000497
-  rotation -0.36049922396599976 -0.9012480599149987 -0.24040017474902722 2.887202014294085e-16
-  name "green_box"
-  size 0.02 0.02 0.02
-  appearance PBRAppearance {
-    baseColor 0 1 0
-    roughness 0.5
-    metalness 0
-    name "Appearance"
+DEF RED_ROD Solid {
+  translation -0.54 0 0.04
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 1 0 0
+        roughness 0.5
+        metalness 0
+      }
+      geometry Cylinder {
+        height 0.08
+        radius 0.011
+        subdivision 24
+      }
+    }
+  ]
+  name "red_rod"
+  boundingObject Cylinder {
+    height 0.08
+    radius 0.011
+    subdivision 24
   }
   physics Physics {
     density -1
-    mass 0.001
+    mass 0.005
+    damping Damping {
+      linear 0.2
+      angular 0.5
+    }
   }
 }
-DEF BLUE_BOX SolidBox {
-  translation 0.24 -0.1 0.009999607607000497
-  rotation -0.36049922396599976 -0.9012480599149987 -0.24040017474902722 2.887202014294085e-16
-  name "blue_box"
-  size 0.02 0.02 0.02
-  appearance PBRAppearance {
-    baseColor 0 0 1
-    roughness 0.5
-    metalness 0
-    name "Appearance"
+DEF BLUE_ROD Solid {
+  translation -0.54 -0.1 0.04
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0 1
+        roughness 0.5
+        metalness 0
+      }
+      geometry Cylinder {
+        height 0.08
+        radius 0.011
+        subdivision 24
+      }
+    }
+  ]
+  name "blue_rod"
+  boundingObject Cylinder {
+    height 0.08
+    radius 0.011
+    subdivision 24
   }
   physics Physics {
     density -1
-    mass 0.001
+    mass 0.005
+    damping Damping {
+      linear 0.2
+      angular 0.5
+    }
   }
 }

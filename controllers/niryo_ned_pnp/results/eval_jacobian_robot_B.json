@@ -1,0 +1,86 @@
+{
+  "robot": "B",
+  "method": "jacobian",
+  "success": true,
+  "sim_duration_s": 93.76,
+  "overall": {
+    "count": 87,
+    "converged": 87,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.0491,
+    "pos_err_max_mm": 0.3496,
+    "pos_err_std_mm": 0.0855,
+    "rot_err_mean_deg": 0.0001,
+    "rot_err_max_deg": 0.0023,
+    "iters_mean": 4.34,
+    "iters_max": 17,
+    "solve_mean_ms": 3.838,
+    "manip_min": 0.0,
+    "manip_mean": 0.007366,
+    "cond_mean": 420.18,
+    "cond_max": 10000.0,
+    "total_dq_rad": 27.298,
+    "max_step_dq_rad": 1.5707
+  },
+  "mode_3dof_vertical": {
+    "count": 48,
+    "converged": 48,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.0522,
+    "pos_err_max_mm": 0.3496,
+    "pos_err_std_mm": 0.0925,
+    "rot_err_mean_deg": 0.0,
+    "rot_err_max_deg": 0.0,
+    "iters_mean": 3.62,
+    "iters_max": 5,
+    "solve_mean_ms": 3.886,
+    "manip_min": 0.009424,
+    "manip_mean": 0.011719,
+    "cond_mean": 2.09,
+    "cond_max": 2.25,
+    "total_dq_rad": 12.192,
+    "max_step_dq_rad": 0.4587
+  },
+  "mode_6dof_handoff": {
+    "count": 39,
+    "converged": 39,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.0454,
+    "pos_err_max_mm": 0.2909,
+    "pos_err_std_mm": 0.0758,
+    "rot_err_mean_deg": 0.0003,
+    "rot_err_max_deg": 0.0023,
+    "iters_mean": 5.23,
+    "iters_max": 17,
+    "solve_mean_ms": 3.78,
+    "manip_min": 0.0,
+    "manip_mean": 0.002007,
+    "cond_mean": 934.74,
+    "cond_max": 10000.0,
+    "total_dq_rad": 15.106,
+    "max_step_dq_rad": 1.5707
+  },
+  "physical_checks": [
+    {
+      "task": "Green Rod -> Green Area",
+      "check": "PLACE",
+      "err_xy_mm": 1.7,
+      "tilt_deg": 0.0,
+      "ok": true
+    },
+    {
+      "task": "Red Rod -> Red Area",
+      "check": "PLACE",
+      "err_xy_mm": 2.9,
+      "tilt_deg": 0.1,
+      "ok": true
+    },
+    {
+      "task": "Blue Rod -> Blue Area",
+      "check": "PLACE",
+      "err_xy_mm": 1.6,
+      "tilt_deg": 0.5,
+      "ok": true
+    }
+  ]
+}
