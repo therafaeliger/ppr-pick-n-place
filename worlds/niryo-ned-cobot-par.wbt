@@ -1,0 +1,183 @@
+﻿#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/niryo/ned/protos/Ned.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/solids/protos/SolidBox.proto"
+
+WorldInfo {
+}
+Viewpoint {
+  orientation -0.215212 0.228651 0.949422 1.562129
+  position 0 -1.68 0.95
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+DEF PLANE_LEVEL_1 SolidBox {
+  translation -0.3 0 -0.03
+  name "plane_level_1"
+  size 0.6 0.6 0.06
+  appearance PBRAppearance {
+    baseColor 0.74 0.77 0.8
+    roughness 0.7
+    metalness 0.05
+    name "plane_level_1_appearance"
+  }
+}
+DEF PLANE_LEVEL_2 SolidBox {
+  translation 0.3 0 0.04
+  name "plane_level_2"
+  size 0.6 0.6 0.2
+  appearance PBRAppearance {
+    baseColor 0.46 0.5 0.56
+    roughness 0.7
+    metalness 0.05
+    name "plane_level_2_appearance"
+  }
+}
+DEF NED_1 Ned {
+  translation -0.3 0 0
+  name "niryo_ned_1"
+  controller "cobot_adv_par"
+  controllerArgs [
+    "A"
+  ]
+  supervisor TRUE
+}
+DEF NED_2 Ned {
+  translation 0.3 0 0.14
+  name "niryo_ned_2"
+  controller "cobot_adv_par"
+  controllerArgs [
+    "B"
+  ]
+  supervisor TRUE
+}
+DEF GREEN_AREA SolidBox {
+  translation 0.54 0.14 0.1425
+  name "green_area"
+  size 0.1 0.1 0.005
+  appearance PBRAppearance {
+    baseColor 0 1 0
+    roughness 0.5
+    metalness 0
+    name "green_area_appearance"
+  }
+}
+DEF RED_AREA SolidBox {
+  translation 0.54 0 0.1425
+  name "red_area"
+  size 0.1 0.1 0.005
+  appearance PBRAppearance {
+    baseColor 1 0 0
+    roughness 0.5
+    metalness 0
+    name "red_area_appearance"
+  }
+}
+DEF BLUE_AREA SolidBox {
+  translation 0.54 -0.14 0.1425
+  name "blue_area"
+  size 0.1 0.1 0.005
+  appearance PBRAppearance {
+    baseColor 0 0 1
+    roughness 0.5
+    metalness 0
+    name "blue_area_appearance"
+  }
+}
+DEF GREEN_ROD Solid {
+  translation -0.54 0.1 0.04
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 1 0
+        roughness 0.5
+        metalness 0
+      }
+      geometry Cylinder {
+        height 0.08
+        radius 0.011
+        subdivision 24
+      }
+    }
+  ]
+  name "green_rod"
+  boundingObject Cylinder {
+    height 0.08
+    radius 0.011
+    subdivision 24
+  }
+  physics Physics {
+    density -1
+    mass 0.005
+    damping Damping {
+      linear 0.2
+      angular 0.5
+    }
+  }
+}
+DEF RED_ROD Solid {
+  translation -0.54 0 0.04
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 1 0 0
+        roughness 0.5
+        metalness 0
+      }
+      geometry Cylinder {
+        height 0.08
+        radius 0.011
+        subdivision 24
+      }
+    }
+  ]
+  name "red_rod"
+  boundingObject Cylinder {
+    height 0.08
+    radius 0.011
+    subdivision 24
+  }
+  physics Physics {
+    density -1
+    mass 0.005
+    damping Damping {
+      linear 0.2
+      angular 0.5
+    }
+  }
+}
+DEF BLUE_ROD Solid {
+  translation -0.54 -0.1 0.04
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0 1
+        roughness 0.5
+        metalness 0
+      }
+      geometry Cylinder {
+        height 0.08
+        radius 0.011
+        subdivision 24
+      }
+    }
+  ]
+  name "blue_rod"
+  boundingObject Cylinder {
+    height 0.08
+    radius 0.011
+    subdivision 24
+  }
+  physics Physics {
+    density -1
+    mass 0.005
+    damping Damping {
+      linear 0.2
+      angular 0.5
+    }
+  }
+}

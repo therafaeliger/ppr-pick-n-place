@@ -1,0 +1,90 @@
+{
+  "robot": "B",
+  "mode": "parallel",
+  "method": "dls",
+  "success": true,
+  "sim_duration_s": 72.896,
+  "active_time_s": 54.976,
+  "wait_time_s": 17.92,
+  "utilization_pct": 75.42,
+  "overall": {
+    "count": 107,
+    "converged": 107,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.0972,
+    "pos_err_max_mm": 0.4908,
+    "pos_err_std_mm": 0.1218,
+    "rot_err_mean_deg": 0.003,
+    "rot_err_max_deg": 0.1558,
+    "iters_mean": 3.91,
+    "iters_max": 11,
+    "solve_mean_ms": 3.028,
+    "manip_min": 0.0,
+    "manip_mean": 0.00764,
+    "cond_mean": 159.48,
+    "cond_max": 10000.0,
+    "total_dq_rad": 32.755,
+    "max_step_dq_rad": 1.5707
+  },
+  "mode_3dof_vertical": {
+    "count": 62,
+    "converged": 62,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.08,
+    "pos_err_max_mm": 0.4244,
+    "pos_err_std_mm": 0.1064,
+    "rot_err_mean_deg": 0.0,
+    "rot_err_max_deg": 0.0,
+    "iters_mean": 3.71,
+    "iters_max": 5,
+    "solve_mean_ms": 3.228,
+    "manip_min": 0.009445,
+    "manip_mean": 0.011691,
+    "cond_mean": 2.13,
+    "cond_max": 2.25,
+    "total_dq_rad": 18.165,
+    "max_step_dq_rad": 0.4587
+  },
+  "mode_6dof_handoff": {
+    "count": 45,
+    "converged": 45,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.1209,
+    "pos_err_max_mm": 0.4908,
+    "pos_err_std_mm": 0.1367,
+    "rot_err_mean_deg": 0.0072,
+    "rot_err_max_deg": 0.1558,
+    "iters_mean": 4.18,
+    "iters_max": 11,
+    "solve_mean_ms": 2.752,
+    "manip_min": 0.0,
+    "manip_mean": 0.002058,
+    "cond_mean": 376.27,
+    "cond_max": 10000.0,
+    "total_dq_rad": 14.59,
+    "max_step_dq_rad": 1.5707
+  },
+  "physical_checks": [
+    {
+      "task": "Green Rod -> Green Area",
+      "check": "PLACE",
+      "err_xy_mm": 1.0,
+      "tilt_deg": 0.7,
+      "ok": true
+    },
+    {
+      "task": "Red Rod -> Red Area",
+      "check": "PLACE",
+      "err_xy_mm": 4.3,
+      "tilt_deg": 2.0,
+      "ok": true
+    },
+    {
+      "task": "Blue Rod -> Blue Area",
+      "check": "PLACE",
+      "err_xy_mm": 1.9,
+      "tilt_deg": 0.7,
+      "ok": true
+    }
+  ]
+}

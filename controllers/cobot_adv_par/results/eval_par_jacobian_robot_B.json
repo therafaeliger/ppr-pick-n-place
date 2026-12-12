@@ -1,0 +1,90 @@
+{
+  "robot": "B",
+  "mode": "parallel",
+  "method": "jacobian",
+  "success": true,
+  "sim_duration_s": 72.864,
+  "active_time_s": 54.88,
+  "wait_time_s": 17.984,
+  "utilization_pct": 75.32,
+  "overall": {
+    "count": 107,
+    "converged": 107,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.0505,
+    "pos_err_max_mm": 0.4044,
+    "pos_err_std_mm": 0.0922,
+    "rot_err_mean_deg": 0.0,
+    "rot_err_max_deg": 0.0023,
+    "iters_mean": 4.08,
+    "iters_max": 17,
+    "solve_mean_ms": 3.665,
+    "manip_min": 0.0,
+    "manip_mean": 0.007522,
+    "cond_mean": 163.26,
+    "cond_max": 10000.0,
+    "total_dq_rad": 32.754,
+    "max_step_dq_rad": 1.5707
+  },
+  "mode_3dof_vertical": {
+    "count": 62,
+    "converged": 62,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.0452,
+    "pos_err_max_mm": 0.3496,
+    "pos_err_std_mm": 0.0827,
+    "rot_err_mean_deg": 0.0,
+    "rot_err_max_deg": 0.0,
+    "iters_mean": 3.79,
+    "iters_max": 5,
+    "solve_mean_ms": 3.938,
+    "manip_min": 0.009424,
+    "manip_mean": 0.011554,
+    "cond_mean": 2.1,
+    "cond_max": 2.25,
+    "total_dq_rad": 18.166,
+    "max_step_dq_rad": 0.4587
+  },
+  "mode_6dof_handoff": {
+    "count": 45,
+    "converged": 45,
+    "success_rate_pct": 100.0,
+    "pos_err_mean_mm": 0.0578,
+    "pos_err_max_mm": 0.4044,
+    "pos_err_std_mm": 0.1035,
+    "rot_err_mean_deg": 0.0001,
+    "rot_err_max_deg": 0.0023,
+    "iters_mean": 4.49,
+    "iters_max": 17,
+    "solve_mean_ms": 3.288,
+    "manip_min": 0.0,
+    "manip_mean": 0.001967,
+    "cond_mean": 385.3,
+    "cond_max": 10000.0,
+    "total_dq_rad": 14.589,
+    "max_step_dq_rad": 1.5707
+  },
+  "physical_checks": [
+    {
+      "task": "Green Rod -> Green Area",
+      "check": "PLACE",
+      "err_xy_mm": 1.7,
+      "tilt_deg": 0.1,
+      "ok": true
+    },
+    {
+      "task": "Red Rod -> Red Area",
+      "check": "PLACE",
+      "err_xy_mm": 3.1,
+      "tilt_deg": 0.4,
+      "ok": true
+    },
+    {
+      "task": "Blue Rod -> Blue Area",
+      "check": "PLACE",
+      "err_xy_mm": 1.2,
+      "tilt_deg": 0.0,
+      "ok": true
+    }
+  ]
+}
