@@ -37,22 +37,6 @@ Ned {
   controller "niryo_ned_pnp"
   supervisor TRUE
 }
-DEF RED_BOX SolidBox {
-  translation 0.24 -7.54305973279806e-18 0.009999607607000497
-  rotation 1.6186514875703584e-14 3.1473778924979192e-15 -1 1.0965529333380512e-16
-  name "red_box"
-  size 0.02 0.02 0.02
-  appearance PBRAppearance {
-    baseColor 1 0 0
-    roughness 0.5
-    metalness 0
-    name "Appearance"
-  }
-  physics Physics {
-    density -1
-    mass 0.001
-  }
-}
 DEF RED_AREA SolidBox {
   translation -0.24 0 0.0025
   name "red_area"
@@ -86,6 +70,22 @@ DEF BLUE_AREA SolidBox {
     name "Appearance"
   }
 }
+DEF RED_BOX SolidBox {
+  translation 0.24 -7.54305973279806e-18 0.009999607607000497
+  rotation 1.6186514875703584e-14 3.1473778924979192e-15 -1 1.0965529333380512e-16
+  name "red_box"
+  size 0.02 0.02 0.02
+  appearance PBRAppearance {
+    baseColor 1 0 0
+    roughness 0.5
+    metalness 0
+    name "Appearance"
+  }
+  physics Physics {
+    density -1
+    mass 0.001
+  }
+}
 DEF GREEN_BOX SolidBox {
   translation 0.24 0.1 0.009999607607000497
   rotation -0.36049922396599976 -0.9012480599149987 -0.24040017474902722 2.887202014294085e-16
@@ -109,21 +109,6 @@ DEF BLUE_BOX SolidBox {
   size 0.02 0.02 0.02
   appearance PBRAppearance {
     baseColor 0 0 1
-    roughness 0.5
-    metalness 0
-    name "Appearance"
-  }
-  physics Physics {
-    density -1
-    mass 0.001
-  }
-}
-DEF WHITE_BOX SolidBox {
-  translation 0.15 0.2 0.00999961
-  rotation 0.9720590720175811 -1.1511491872529957e-14 -0.23473636383892202 1.0707518869462879e-16
-  name "white_box"
-  size 0.02 0.02 0.02
-  appearance PBRAppearance {
     roughness 0.5
     metalness 0
     name "Appearance"

@@ -1,36 +1,23 @@
 """
-ik_solver.py
-============
-Modul Forward Kinematics (FK), Geometric Jacobian, dan Inverse Kinematics (IK)
-untuk robot manipulator 6-DOF Niryo Ned (Webots R2025a, Ned.proto).
+Kode Python di bawah ini merupakan kode untuk solver kinematika robot Niryo Ned.
+Solver ini berisi: Modul Forward Kinematics (FK), Modul Inverse Kinematics (IK) dengan matriks Jacobian dan DLS sebagai tambahan untuk robot manipulator 6-DOF.
 
-Konsep utama yang diimplementasikan (untuk keperluan pembelajaran & presentasi):
-1. Standard Denavit-Hartenberg (DH) yang terkalibrasi terhadap geometri fisik
-   Ned.proto Webots R2025a hingga titik tengah celah gripper (TCP).
-2. Geometric Position Jacobian (3x6) untuk memetakan kecepatan sendi ke kecepatan
-   linear TCP.
-3. Indeks Manipulabilitas Yoshikawa w = sqrt(det(J * J^T)) untuk mendeteksi
-   kedekatan konfigurasi robot terhadap singularitas.
-4. Dua metode penyelesaian numerik IK untuk studi komparasi:
-   - "dls"      : Damped Least Squares (Levenberg-Marquardt) dengan damping adaptif.
-   - "jacobian" : Moore-Penrose Pseudo-Inverse Jacobian (J^+).
-5. Mode `keep_vertical=True` untuk Pick and Place agar gripper selalu tegak lurus
-   menghadap ke bawah (q4 = 0, q6 = 0, q5 = q2 + q3 - pi/2) sehingga aman saat
-   mengambil dan meletakkan kotak.
+Berikut konsep umum dari program ini:
+1. Denavit-Hartenberg (DH) yang terkalibrasi terhadap geometri fisik Ned.proto Webots yang dilengkapi dengan kalibrasi TCP langsung.
+2. Dua metode penyelesaian numerik IK untuk studi komparasi:
+   - "jacobian": Metode Jacobian murni.
+   - "dls": Damped Least Squares atau ditambahkan dengan damping adaptif.
+3. Mode `keep_vertical=True` untuk Pick and Place agar gripper selalu tegak lurus menghadap ke bawah:
+   (q4 = 0, q6 = 0, q5 = q2 + q3 - pi/2) => sehingga aman saat mengambil dan meletakkan kotak.
+4. Indeks Manipulabilitas Yoshikawa w = sqrt(det(J * J^T)) untuk mendeteksi kedekatan konfigurasi robot terhadap singularitas.
 """
 
 import numpy as np
 
-
 class NiryoNedIK:
-    """Solver Forward & Inverse Kinematics posisi 3D TCP untuk robot Niryo Ned."""
-
     def __init__(self):
-        # ---------------------------------------------------------------------
-        # 1. Parameter Standard DH terkalibrasi ke TCP (Ned.proto Webots R2025a)
-        #    Format tiap baris: [a (m), alpha (rad), d (m), theta_offset (rad), theta_sign]
-        #    Sudut DH dihitung sebagai: theta_i = theta_sign * q[i] + theta_offset
-        # ---------------------------------------------------------------------
+        # 1. Parameter DH Table terkalibrasi ke TCP langsung
+        # Format: [a (m), alpha (rad), d (m), theta_offset (rad), theta_sign]
         beta2 = float(np.arctan2(0.012, 0.221))
         len_l2 = float(np.hypot(0.221, 0.012))
         beta5 = float(np.arctan2(0.0168, 0.1042))
@@ -45,9 +32,7 @@ class NiryoNedIK:
             [-0.0007,  0.0,       len_l5,  0.0,              -1.0],   # Joint 6 (Hand -> TCP)
         ]
 
-        # ---------------------------------------------------------------------
-        # 2. Batas sudut sendi (Joint Limits) dari Ned.proto dalam radian
-        # ---------------------------------------------------------------------
+        # 2. Joint limits dalam radian
         self.joint_limits = np.array([
             [-2.8,  2.8],   # joint_1
             [-0.8,  0.8],   # joint_2
@@ -57,18 +42,14 @@ class NiryoNedIK:
             [-2.5,  2.5],   # joint_6
         ], dtype=float)
 
-        # Margin kecil agar sudut hasil IK tidak mentok keras pada limit motor Webots
         self.limit_margin = 1e-5
 
     # =========================================================================
-    # BAGIAN 1: KINEMATIKA MAJU (FORWARD KINEMATICS)
+    # FORWARD KINEMATICS
     # =========================================================================
 
     def dh_matrix(self, a, alpha, d, theta):
-        """
-        Membentuk matriks transformasi homogen 4x4 konvensi Standard DH:
-            T_i = Rot_z(theta) * Trans_z(d) * Trans_x(a) * Rot_x(alpha)
-        """
+        # Membentuk matriks transformasi homogen 4x4 (DH)
         ct, st = np.cos(theta), np.sin(theta)
         ca, sa = np.cos(alpha), np.sin(alpha)
         return np.array([
@@ -79,33 +60,29 @@ class NiryoNedIK:
         ], dtype=float)
 
     def forward_kinematics(self, q):
-        """
-        Menghitung posisi (x, y, z) TCP terhadap base robot (frame-0)
-        serta menyimpan daftar transformasi kumulatif T_0^0 .. T_0^6.
-        """
+        # Menghitung posisi (x, y, z) TCP terhadap base robot (frame-0)
         if len(q) != 6:
-            raise ValueError("Diperlukan tepat 6 sudut sendi untuk Niryo Ned.")
+            raise ValueError("Error: seharusnya ada 6 joints!")
 
         T = np.eye(4, dtype=float)
         transforms = [T.copy()]
 
         for i in range(6):
             a, alpha, d, theta_offset, theta_sign = self.dh_params[i]
-            theta = theta_sign * float(q[i]) + theta_offset
+            theta = theta_sign * float(q[i]) + theta_offset # Sudut DH
             T = T @ self.dh_matrix(a, alpha, d, theta)
             transforms.append(T.copy())
 
         return T[:3, 3].copy(), transforms
 
     # =========================================================================
-    # BAGIAN 2: GEOMETRIC JACOBIAN & MANIPULABILITAS
+    # MATRIKS JACOBIAN
     # =========================================================================
 
     def compute_position_jacobian(self, q):
-        """
-        Menghitung Geometric Position Jacobian (3x6) untuk 6 sendi revolute:
-            J_v,i = (theta_sign_i * z_{i-1}) x (p_end - p_{i-1})
-        """
+        # Matriks Jacobian posisi (3x6) untuk 6 sendi revolute
+        # J_v,i = (theta_sign_i * z_{i-1}) x (p_end - p_{i-1})
+        # Matriks berukuran 3x6 karena orientasi di-set `keep_vertical=True`
         p_end, transforms = self.forward_kinematics(q)
         J = np.zeros((3, 6), dtype=float)
 
@@ -117,30 +94,29 @@ class NiryoNedIK:
 
         return p_end, J
 
+    # =========================================================================
+    # MANIPULABILITAS
+    # =========================================================================
+
     @staticmethod
     def compute_manipulability(J):
-        """
-        Menghitung Indeks Manipulabilitas Yoshikawa:
-            w = sqrt(det(J * J^T))
-        """
+        # Indeks Manipulabilitas Yoshikawa => w = sqrt(det(J * J^T))
         JJT = J @ J.T
         return float(np.sqrt(max(0.0, np.linalg.det(JJT))))
 
     # =========================================================================
-    # BAGIAN 3: UTILITAS BATAS SENDI, ORIENTASI VERTIKAL & WORKSPACE
+    # UTILITAS BATAS SENDI, ORIENTASI VERTIKAL, WORKSPACE
     # =========================================================================
 
     def clamp_joints(self, q):
-        """Memotong sudut sendi agar tetap berada di dalam limit motor + margin aman."""
+        # Sudut sendi agar tetap berada di dalam limit motor + margin aman.
         low = self.joint_limits[:, 0] + self.limit_margin
         high = self.joint_limits[:, 1] - self.limit_margin
         return np.clip(np.asarray(q, dtype=float), low, high)
 
     def apply_vertical_constraint(self, q):
-        """
-        Menjaga gripper tegak lurus menghadap ke bawah:
-            q4 = 0, q6 = 0, dan q5 = (q2 + q3) - pi/2
-        """
+        # Fungsi yang dijelaskan sebelumnya agar gripper selalu tegak lurus ke bawah
+        # q4 = 0, q6 = 0, dan q5 = (q2 + q3) - pi/2
         q_out = self.clamp_joints(q)
         q_out[3] = 0.0
         q_out[5] = 0.0
@@ -151,16 +127,16 @@ class NiryoNedIK:
 
     @staticmethod
     def is_within_rough_workspace(target_pos):
-        """Pengecekan cepat batas kasar workspace Niryo Ned."""
+        # Pengecekan cepat batas kasar workspace Niryo Ned.
         r_xy = float(np.hypot(target_pos[0], target_pos[1]))
         return (r_xy <= 0.65) and (-0.15 <= target_pos[2] <= 0.70)
 
     # =========================================================================
-    # BAGIAN 4: ITERASI NUMERIK IK (SINGLE SEED + BACKTRACKING LINE SEARCH)
+    # ITERASI NUMERIK IK (SINGLE SEED + BACKTRACKING LINE SEARCH)
     # =========================================================================
 
     def _effective_jacobian(self, J, keep_vertical):
-        """Jacobian efektif untuk mode vertikal (q5 = q2 + q3 - pi/2) atau 6-DOF bebas."""
+        # Jacobian efektif untuk mode vertikal (q5 = q2 + q3 - pi/2) atau 6-DOF bebas.
         if not keep_vertical:
             return J
         J_eff = np.zeros((3, 6), dtype=float)
@@ -170,7 +146,7 @@ class NiryoNedIK:
         return J_eff
 
     def _run_iteration(self, target_pos, q_seed, method, damping, tol, max_iter, keep_vertical):
-        """Menjalankan iterasi IK dari satu tebakan awal (seed) dengan line search."""
+        # Menjalankan iterasi IK dari satu tebakan awal (seed) dengan line search.
         q = self.apply_vertical_constraint(q_seed) if keep_vertical else self.clamp_joints(q_seed)
         pos_init, J_init = self.compute_position_jacobian(q)
         err_init = float(np.linalg.norm(target_pos - pos_init))
@@ -212,7 +188,7 @@ class NiryoNedIK:
                 dq = np.linalg.pinv(J_use, rcond=1e-4) @ error
 
             else:
-                raise ValueError("Method harus 'dls' atau 'jacobian'.")
+                raise ValueError("Error: 'dls' atau 'jacobian'.")
 
             if keep_vertical:
                 dq[3] = 0.0
@@ -241,20 +217,14 @@ class NiryoNedIK:
         return best_q, (best_err <= tol), best_err, best_iter, best_min_manip
 
     # =========================================================================
-    # BAGIAN 5: SOLVER UTAMA MULTI-SEED
+    # SOLVER MULTI-SEED
     # =========================================================================
 
     @staticmethod
     def _wrap_angle(angle):
-        """Bungkus sudut ke rentang [-pi, pi]."""
         return float((angle + np.pi) % (2.0 * np.pi) - np.pi)
 
     def _generate_seeds(self, target_pos, q_current, keep_vertical):
-        """
-        Menghasilkan daftar tebakan awal (multi-seed).
-        Pada q1 = 0, lengan Ned mengarah ke +Y (azimut +pi/2), sehingga sudut base
-        untuk mengarah langsung ke target adalah azimut - pi/2.
-        """
         az = float(np.arctan2(target_pos[1], target_pos[0]))
         q1_front = self._wrap_angle(az - np.pi / 2)
         q1_back = self._wrap_angle(az + np.pi / 2)
@@ -286,19 +256,13 @@ class NiryoNedIK:
         max_iter=150,
         keep_vertical=True,
     ):
-        """
-        Menyelesaikan Inverse Kinematics posisi 3D TCP (x, y, z) dalam frame base robot.
-
-        Return:
-            tuple (q_sol, converged, err_norm, iterations, min_manip)
-        """
         target_pos = np.asarray(target_pos, dtype=float)
         if target_pos.shape != (3,) or not np.all(np.isfinite(target_pos)):
-            raise ValueError("target_pos harus berupa 3 angka [x, y, z] yang valid.")
+            raise ValueError("Error: 'target_pos' harus berupa 3 angka [x, y, z] yang valid.")
 
         q_curr = np.asarray(q_current, dtype=float)
         if q_curr.shape != (6,) or not np.all(np.isfinite(q_curr)):
-            raise ValueError("q_current harus berupa 6 sudut sendi yang valid.")
+            raise ValueError("Error: 'q_current' harus berupa 6 sudut sendi yang valid.")
 
         q_curr = self.clamp_joints(q_curr)
 

@@ -1,15 +1,11 @@
 """
-niryo_ned_pnp.py
-================
-Controller Pick and Place Niryo Ned di simulator Webots (R2025a).
+Kode Python di bawah ini merupakan controller pick and place untuk Niryo Ned di simulator Webots.
+Kode ini menggunakan solver IK dari kode 'ik_solver.py'.
 
-Alur kerja per kotak (Finite State Machine):
-    PRE_PICK  ->  PICK  ->  GRASP  ->  LIFT  ->  TRANSIT
-      ->  PRE_PLACE  ->  PLACE  ->  RELEASE  ->  RETRACT
+Alur kerja (Finite State Machine):
+    PRE_PICK  =>  PICK  =>  GRASP  =>  LIFT  =>  TRANSIT  =>  PRE_PLACE  =>  PLACE  =>  RELEASE  =>  RETRACT
 
-Cara menambah kasus Pick and Place baru:
-Cukup tambahkan dictionary baru ke dalam daftar `TASKS` di bawah ini
-dengan koordinat `pick` dan `place` dalam frame World Webots (meter).
+Pada kode ini, koordinat didefinisikan sesuai dengan koordinat global (World), sehingga terdapat konversi frame ke lokal robot agar tetap relevan dengan solver
 """
 
 import os
@@ -17,27 +13,18 @@ import numpy as np
 from controller import Supervisor
 from ik_solver import NiryoNedIK
 
-
 # =============================================================================
-# KONFIGURASI UTAMA (MUDAH DIUBAH / DITAMBAH UNTUK KASUS BARU)
+# KONFIGURASI UTAMA
 # =============================================================================
 
-# Metode IK: "dls" (Damped Least Squares) atau "jacobian" (Moore-Penrose)
-METHOD = "jacobian"
-
-# Posisi & rotasi base robot di World Webots (biarkan 0 jika robot di origin)
+METHOD = "jacobian" # "dls" atau "jacobian"
 ROBOT_BASE_POS = np.array([0.0, 0.0, 0.0], dtype=float)
 ROBOT_BASE_YAW = 0.0
-
-# Kompensasi tambahan sumbu Z TCP (meter) dan tinggi angkat aman (meter)
 GRIPPER_Z_OFFSET = 0.0
-Z_OFFSET = 0.10
+Z_OFFSET = 0.10 # tinggi angkat aman
+SAFE_WAYPOINT = np.array([0.0, 0.22, 0.15], dtype=float) # transit
 
-# Titik transit aman di depan robot saat menyeberang dari zona pick (+X) ke place (-X)
-SAFE_WAYPOINT = np.array([0.0, 0.22, 0.15], dtype=float)
-
-# Daftar tugas Pick & Place (urut dari atas ke bawah).
-# Catatan untuk kotak 2x2x2 cm (pusat z=0.01 m) & area tebal 0.5 cm:
+# Catatan pengujian untuk kotak 2x2x2 cm (pusat z=0.01 m) & area tebal 0.5 cm:
 # - pick  z = 0.019 m agar ujung jari gripper mencengkeram kotak tanpa menyentuh lantai.
 # - place z = 0.024 m agar kotak diletakkan tepat di atas area tanpa menekan lantai.
 TASKS = [
@@ -59,12 +46,6 @@ TASKS = [
         "pick":  [0.24, -0.10, 0.019],
         "place": [-0.24, -0.14, 0.024],
     },
-    # {
-    #     "name": "White Box -> Blue Area",
-    #     "def_name": "WHITE_BOX",
-    #     "pick":  [0.15, 0.20, 0.019],
-    #     "place": [-0.24, -0.14, 0.04],
-    # },
 ]
 
 # Parameter motor, gripper, dan toleransi gerak
@@ -84,7 +65,7 @@ IK_TOLERANCE = 5e-4         # Toleransi konvergensi IK (0.5 mm)
 # =============================================================================
 
 def world_to_dh_frame(pos_world):
-    """Konversi koordinat World Webots ke frame lokal base robot + offset Z TCP."""
+    # Konversi koordinat global (World) Webots ke frame lokal base robot + offset Z TCP.
     p_rel = np.asarray(pos_world, dtype=float) - ROBOT_BASE_POS
     c, s = np.cos(-ROBOT_BASE_YAW), np.sin(-ROBOT_BASE_YAW)
     rot_z = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]], dtype=float)
@@ -94,7 +75,7 @@ def world_to_dh_frame(pos_world):
 
 
 # =============================================================================
-# CONTROLLER UTAMA (FINITE STATE MACHINE)
+# CONTROLLER UTAMA
 # =============================================================================
 
 def main():
@@ -104,7 +85,7 @@ def main():
     method = os.environ.get("IK_METHOD", METHOD)
     is_supervisor = robot.getSelf() is not None
 
-    # 1. Inisialisasi 6 motor & sensor sendi lengan
+    # motor dan joints
     motors = []
     sensors = []
     for i in range(1, 7):
@@ -116,7 +97,7 @@ def main():
         sensor.enable(timestep)
         sensors.append(sensor)
 
-    # 2. Inisialisasi gripper kiri & kanan
+    # gripper
     gripper_left = robot.getDevice("gripper::left")
     gripper_right = robot.getDevice("gripper::right")
     for g in (gripper_left, gripper_right):
@@ -138,13 +119,12 @@ def main():
             motor.setPosition(float(val))
 
     def get_box_world_pos(def_name):
-        """Ambil posisi fisik kotak via Supervisor (jika aktif) untuk verifikasi."""
         if not is_supervisor or not def_name:
             return None
         node = robot.getFromDef(def_name)
         return np.array(node.getPosition(), dtype=float) if node is not None else None
 
-    # 3. Siapkan daftar target dalam frame robot
+    # Preparation ke frame robot
     tasks_dh = [
         {
             "name": task["name"],
@@ -158,7 +138,7 @@ def main():
     transit_dh = world_to_dh_frame(SAFE_WAYPOINT)
     lift_vec = np.array([0.0, 0.0, Z_OFFSET], dtype=float)
 
-    # 4. Inisialisasi solver IK & state FSM
+    # Inisialisasi solver IK & state FSM
     ik = NiryoNedIK()
     metrics_log = []
     task_idx = 0
@@ -169,7 +149,7 @@ def main():
     initial_box_z = None
 
     def command_move(target_dh, label):
-        """Hitung IK dengan orientasi gripper vertikal lalu gerakkan motor."""
+        # Hitung IK dengan orientasi gripper vertikal lalu gerakkan motor.
         nonlocal q_target, move_timeout, state
         q_curr = get_current_joints()
         q_sol, ok, err, iters, min_w = ik.solve_ik(
@@ -196,7 +176,7 @@ def main():
         return True
 
     def arrived():
-        """Cek apakah sendi sudah mencapai target atau melewati batas tunggu."""
+        # Cek apakah sendi sudah mencapai target atau melewati timeout.
         nonlocal move_timeout
         move_timeout -= 1
         err_q = float(np.linalg.norm(get_current_joints() - q_target))
@@ -223,7 +203,7 @@ def main():
         print(f"Manipulabilitas Minimum : {min_w:.5f}", flush=True)
         print("=======================================================\n", flush=True)
 
-    # Langkah awal agar sensor terisi dan gripper terbuka siap
+    # Pastikan dulu sensor terisi dan gripper terbuka
     robot.step(timestep)
     set_gripper(open_gripper=True)
     print(f"=== Memulai Pick and Place {len(tasks_dh)} Kotak (Metode: {method.upper()}) ===", flush=True)
